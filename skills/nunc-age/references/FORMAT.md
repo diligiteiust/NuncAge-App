@@ -13,6 +13,7 @@ NuncAge/
   todos/<source>.csv
   dashboard/<source>.md
   sections/<source>.csv   # optional icons and colors for sections
+  details/<source>/<id>.md # optional longer Markdown for one item
   icons/                   # optional shared pictures
   sources.csv
   ticks.csv          # written only by the app; do not commit it
@@ -188,6 +189,14 @@ Fenced code is shown as plain text. List items are one line each. Inline Markdow
 
 Keep the note short: one summary line, a small table of the numbers that matter, and an optional image. Put side-by-side facts in a card row instead of stacking full-width tables.
 
+## details/<source>/<id>.md
+
+Optional Markdown for a single to-do item. `<source>` is the base name of that item's todos CSV (`todos/grok-bot.csv` is source `grok-bot`). `<id>` is the item's `id`. The file name is the contract. There is no `details` column in the CSV.
+
+The app shows a Details control on that item in the dashboard and the menu when the file exists. Opening it renders the Markdown. Copy copies the raw text. Open in editor opens the file in the default app for `.md`. The app does not write these files.
+
+`<source>` and `<id>` must be a single path component: no slashes, no `..`, and no leading dot. The app ignores a path that would leave `details/<source>/`.
+
 ## What the user sees
 
 Row order is the priority order. Put overdue items and items due today first, then items that are blocking an agent or a person, then items with `priority` 1 and items whose `due` date is near, then quick wins, then the rest. Re-sort whenever you rewrite the file. The app does not sort the menu by due date or `priority`.
@@ -196,6 +205,6 @@ Sections start in the order they first appear in the file. The user can drag the
 
 The menu is a normal menu. It grows with its contents. Each source is a disabled header, with its icon when it has one. Under that, each section is a header, with its icon when it has one. Sections follow the saved order when the user has one, and otherwise the file. The menu shows the first N open items of each section, in file order. N is 3, 5, 10, or all of them. The default is 5. Ticking an item takes it off that section's list, and the next open row from the same section takes its place. The menu-bar count is the number of open items that are overdue or due today.
 
-The dashboard shows every open item from every source, and completed items for the chosen range. Each source is a card. Each section is a card with its icon, its color, and a count of open and done items. Section cards sit three to a row. Due dates and priority stay on the rows. An overdue date is orange. A date of today uses the accent. Items are grouped by `section` in file order. Section cards follow the saved order when the user has one. The default range is the current Monday–Sunday week, local time. Settings can keep completed items for the last 7 days, for 30 days, or always.
+The dashboard shows every open item from every source, and completed items for the chosen range. Each source is a card. Each section is a card with its icon, its color, and a count of open and done items. Section cards sit three to a row. Due dates and priority stay on the rows. An overdue date is orange. A date of today uses the accent. When `details/<source>/<id>.md` exists, that row also has a Details control that opens the Markdown. Items are grouped by `section` in file order. Section cards follow the saved order when the user has one. The default range is the current Monday–Sunday week, local time. Settings can keep completed items for the last 7 days, for 30 days, or always.
 
 Sources follow `sources.csv`, then any other source name alphabetically.
