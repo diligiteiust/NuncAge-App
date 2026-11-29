@@ -1,6 +1,6 @@
 ---
 name: nunc-age
-description: Connect to Nunc Age, a macOS menu-bar TODO and dashboard app that reads a shared folder of CSV and Markdown files. Use when installing or configuring Nunc Age, writing or updating the user's to-do lists or dashboard, capturing tasks that come up in conversation, registering a notify URL, or handling a tick (done or undone) from the app.
+description: Connect to Nunc Age, a macOS menu-bar TODO and dashboard app that reads a shared folder of CSV and Markdown files. Use when installing or configuring Nunc Age, writing or updating the user's to-do lists or dashboard, capturing tasks that come up in conversation, registering a notify URL, or handling a tick (done, undone, or a due date change) from the app.
 ---
 
 # Nunc Age
@@ -78,7 +78,7 @@ Row order is the priority order. Put overdue items and items due today first, th
 
 The app shows an item as done when the latest tick for that source and id is `done`, or when your file says `done` and there is no newer `undone` tick. Details are in [references/FORMAT.md](references/FORMAT.md).
 
-When you are notified of a tick, update that row in your CSV (`status`, and `done_at` when the action is `done`) and rewrite the file. Treat `(source, id, at)` as the event; delivery is at-least-once, so ignore a duplicate.
+When you are notified of a tick, update that row in your CSV (`status`, and `done_at` when the action is `done`) and rewrite the file. On a `due` tick, the user set the item's due date in the app: put `answer` in that row's `due`, or empty `due` when there is no `answer`, and rewrite the file. The app shows the user's date until your CSV matches it. Treat `(source, id, at)` as the event; delivery is at-least-once, so ignore a duplicate.
 
 You do not read `ticks.csv` to discover ticks. That file stays on the Mac and is not committed. Use `notify_url` (or the user telling you) instead.
 
@@ -96,7 +96,7 @@ When the tick is an answer to a question item, the body also has `answer` and `a
 {"action":"done","answer":"Ship today","answer_type":"option","at":"2026-11-10T15:12:00Z","id":"q1","source":"planner","title":"How should we ship 2.5?"}
 ```
 
-`action` is `done` or `undone`. Ordinary items omit `answer` and `answer_type`. A question answer is final; the user cannot untick it. Prefer the notify body for the answer; the app also stores it on `ticks.csv`.
+`action` is `done`, `undone`, or `due`. A `due` body has the new date in `answer`, or no `answer` when the user cleared it. Ordinary items omit `answer` and `answer_type`. A question answer is final; the user cannot untick it. Prefer the notify body for the answer; the app also stores it on `ticks.csv`.
 
 ## 5. Make it look good
 
