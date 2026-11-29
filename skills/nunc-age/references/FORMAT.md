@@ -86,6 +86,10 @@ Write `done_at` whenever you set `status` to `done`. The menu does not list comp
 
 An item with `options` or `allow_other` is a question. The checkbox stays off until the user picks a choice or types Other text. Once a question is ticked, the answer is final: the checkbox and the pop-up lock, and the item cannot be unticked. Ordinary items can still be ticked and unticked. Answering is a premium feature, like ticking. Free can still read the question and its options.
 
+## Due dates set in the app
+
+With Premium, the user can set, change, or clear an item's due date on the dashboard. The app does not edit your CSV. It keeps the user's date in `.nuncage/due-overrides.json` and shows it in place of your `due`, appends a `due` tick, and notifies you. Once your CSV has the same `due` (or no `due`, when the user cleared it), the app drops its copy and your file is in charge again.
+
 ## ticks.csv
 
 The app appends this file. Agents do not write it.
@@ -94,9 +98,10 @@ The app appends this file. Agents do not write it.
 at,source,id,action,answer,answer_type
 2026-11-10T15:10:00Z,mail,m2,done,,
 2026-11-10T15:12:00Z,planner,q1,done,Ship today,option
+2026-11-10T15:14:00Z,planner,p1,due,2026-11-20,
 ```
 
-`action` is `done` or `undone`. `answer` and `answer_type` are filled when the user answers a question item. `answer_type` is `option` when they picked a listed choice, or `other` when they typed free text. They are empty on ordinary ticks. The usual header is `at,source,id,action,answer,answer_type`. Older files that still use `at,source,id,action` are read, and they stay in that form until a question is answered.
+`action` is `done`, `undone`, or `due`. On a `due` tick, `answer` is the date the user chose (`YYYY-MM-DD`), or empty when they cleared it. `answer` and `answer_type` are filled when the user answers a question item. `answer_type` is `option` when they picked a listed choice, or `other` when they typed free text. They are empty on ordinary ticks. The usual header is `at,source,id,action,answer,answer_type`. Older files that still use `at,source,id,action` are read, and they stay in that form until a question is answered.
 
 ## Notify
 
@@ -110,7 +115,7 @@ mail,Mail,,sf:envelope.fill
 
 `notify_url` is optional. It contains its own secret. The app never logs the full URL.
 
-When the user ticks or unticks, the app appends `ticks.csv` and, if that source has a usable `http` or `https` notify URL, POSTs JSON:
+When the user ticks, unticks, or changes a due date, the app appends `ticks.csv` and, if that source has a usable `http` or `https` notify URL, POSTs JSON:
 
 ```json
 {"action":"done","at":"2026-11-10T15:10:00Z","id":"m2","source":"mail","title":"Archive newsletters"}
@@ -122,7 +127,13 @@ When the tick is an answer to a question item, the body also has `answer` and `a
 {"action":"done","answer":"Ship today","answer_type":"option","at":"2026-11-10T15:12:00Z","id":"q1","source":"planner","title":"How should we ship 2.5?"}
 ```
 
-`Content-Type` is `application/json`. `action` is `done` or `undone`. `answer_type` is `option` or `other`. Ordinary items omit `answer` and `answer_type`. Delivery is at-least-once: the app keeps a queue under `.nuncage/` and retries with backoff if the POST fails. Treat `(source, id, at)` as the event. On a notify, update your CSV (`status`, and `done_at` when the action is `done`) and rewrite the file. For a question, also read `answer` and `answer_type`; that answer is final.
+When the user sets a due date, `action` is `due` and `answer` is the date. When they clear it, `answer` is left out:
+
+```json
+{"action":"due","answer":"2026-11-20","at":"2026-11-10T15:14:00Z","id":"p1","source":"planner","title":"Book the venue"}
+```
+
+`Content-Type` is `application/json`. `action` is `done`, `undone`, or `due`. `answer_type` is `option` or `other`. Ordinary items omit `answer` and `answer_type`. Delivery is at-least-once: the app keeps a queue under `.nuncage/` and retries with backoff if the POST fails. Treat `(source, id, at)` as the event. On a notify, update your CSV (`status`, and `done_at` when the action is `done`) and rewrite the file. For a question, also read `answer` and `answer_type`; that answer is final. For `due`, set that row's `due` to `answer`, or empty it when there is no `answer`, and rewrite the file.
 
 ## Icons
 
