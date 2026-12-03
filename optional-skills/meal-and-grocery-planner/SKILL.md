@@ -7,7 +7,6 @@ description: >-
   shopping list, optional sale, bank-budget and purchase-tracking features, and
   can add today's list and meals to Nunc Age.
 ---
-
 # Meal and grocery planner
 
 Helps a household plan meals and grocery shopping inside a weekly budget. Built for non-technical users: lead them by the hand. Never wait for them to figure out the next step.
