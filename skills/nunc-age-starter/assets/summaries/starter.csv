@@ -1,0 +1,3 @@
+id,title,at,note,link,icon
+s1,Example lists are ready,NOW,These rows leave the summary after 24 hours.,,sf:checklist
+s2,A longer note opens from Details,NOW,The table stays in the details file.,,sf:doc.text

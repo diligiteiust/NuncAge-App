@@ -1,6 +1,6 @@
 ---
 name: nunc-age
-description: Connect to Nunc Age, a macOS menu-bar TODO and dashboard app that reads a shared folder of CSV and Markdown files. Use when installing or configuring Nunc Age, writing or updating the user's to-do lists or dashboard, capturing tasks that come up in conversation, registering a notify URL, or handling a tick (done, undone, or a due date change) from the app.
+description: Connect to Nunc Age, a macOS menu-bar TODO and dashboard app that reads a shared folder of CSV and Markdown files. Use when installing or configuring Nunc Age, writing or updating the user's to-do lists, agent summary, or dashboard, capturing tasks that come up in conversation, registering a notify URL, or handling a tick (done, undone, or a due date change) from the app.
 ---
 
 # Nunc Age
@@ -16,13 +16,13 @@ If the data folder is empty and the user wants a starting dashboard, also load t
 1. The default path is `~/NuncAge` on the Mac that runs the app.
 2. If the folder is missing, ask before creating it, unless the user already asked you to set Nunc Age up.
 3. If Settings in the app points somewhere else, use that path. Do not guess a second folder.
-4. Create `todos/`, `dashboard/`, `sections/`, and `icons/` as needed. `sections/` is not inside `todos/`.
+4. Create `todos/`, `summaries/`, `dashboard/`, `sections/`, and `icons/` as needed. `sections/` is not inside `todos/`.
 
 ## 2. Register yourself
 
 `sources.csv` lists every agent. Columns: `source,name,notify_url,icon`. The `icon` column is optional. A file without it still works. When you add it, append it at the end.
 
-- `source` is a short stable id and must match your filenames: `todos/<source>.csv`, `dashboard/<source>.md`, and `sections/<source>.csv`. Use lowercase letters, numbers, and hyphens (for example `planner`).
+- `source` is a short stable id and must match your filenames: `todos/<source>.csv`, `summaries/<source>.csv`, `dashboard/<source>.md`, and `sections/<source>.csv`. Use lowercase letters, numbers, and hyphens (for example `planner`).
 - `name` is the display name in the app.
 - `notify_url` is optional. Add an `http` or `https` URL only if you can receive a POST at that address. The URL may contain a secret; never log or reprint the full URL.
 - `icon` is optional. It is a path relative to the data folder, such as `icons/planner.png`, or an SF Symbol such as `sf:checklist`. Rules are in [references/FORMAT.md](references/FORMAT.md).
@@ -64,7 +64,21 @@ Quote a field that contains a comma, a quote, or a newline. A quote inside a quo
 
 `icons/` is shared. Reuse a picture another agent already put there, such as `icons/github.png` or `icons/quickbooks.png`. Add a file you need. Do not delete or replace someone else's picture.
 
-`dashboard/<source>.md` is optional Markdown shown inside your source card, above the sections. Headings, paragraphs, bold, italics, lists, tables, block quotes, images, inline links, and card rows work. A card row is a `::: cards` block: each `###` heading is a card sitting side by side. An image is `![alt](icons/chart.png)`, relative to the data folder, with the same path rules as an icon.
+`dashboard/<source>.md` is optional Markdown the app still reads inside your source card, above the sections, so an old file keeps working. The morning briefing belongs in the agent summary below. Headings, paragraphs, bold, italics, lists, tables, block quotes, images, inline links, and card rows work. A card row is a `::: cards` block: each `###` heading is a card sitting side by side. An image is `![alt](icons/chart.png)`, relative to the data folder, with the same path rules as an icon.
+
+## Agent summary
+
+After you finish work, research, or a periodic run, if you have information the user would want at a glance, rewrite `summaries/<source>.csv` and keep only rows from the last 24 hours. One row per piece of news. The header is:
+
+```
+id,title,at,note,link,icon
+```
+
+The title is one short line. `note` is at most two short lines. Set `at` to when it happened, in ISO 8601, such as `2026-11-12T22:00:00Z`. Add `link` when there is a URL. If they may want the longer text (a table, a draft, the full finding), write `summary-details/<source>/<id>.md` and keep the row brief. Numbers that matter, such as usage or balances, can be brief rows with the table in the details file.
+
+Do not put anything that needs the user to decide, approve, answer, or do in the summary. That goes in `todos/<source>.csv`.
+
+Do not put the morning briefing in `dashboard/<source>.md`. The app still reads that file, so an old note keeps showing inside the source card.
 
 ## Capture TODOs automatically
 
@@ -125,7 +139,7 @@ For an item, pick the icon for the kind of work:
 - a meeting or a date: `sf:calendar`
 - waiting on someone: `sf:hourglass`
 
-Keep the dashboard note short enough to scan. No walls of text. One summary line, a small table, and an optional image still work. When a few facts belong next to each other, such as usage, a personal bank, an LLC bank, and Stripe, put them in one card row instead of stacking full-width tables.
+The morning briefing belongs in the agent summary. `dashboard/<source>.md` is still read, so an old note keeps working. When a dashboard file or a details file uses a card row, the syntax below still applies.
 
 A line that trims to exactly `::: cards` opens a row. A line that trims to exactly `:::` closes it. With no closing line, the row runs to the end of the file. Each `###` heading inside the row starts a card. The heading is the title. A trailing `{icon}` uses a section icon (`sf:name` or a path such as `icons/bank.png`). An invalid icon is dropped from the title. Text before the first `###` is a card with no title. The body of a card is normal Markdown (paragraphs, lists, tables, quotes, images). Do not nest a row. A `::: cards` line inside a row is plain text, and a fenced code block wins over the row. Cards sit three to a row, all the same size; a fourth card starts a new row. Use about 3 table rows per card. Several rows are fine. A column of amounts (`+`, `−`, `-`, or `$`) is right-aligned. The details are in [references/FORMAT.md](references/FORMAT.md).
 
@@ -146,3 +160,5 @@ Grok Bot is a hosted assistant. It runs on its own cloud computer, not on the us
 - Do not mark an item done in the CSV without writing `done_at`.
 - Do not put a section file under `todos/`. It belongs in `sections/`.
 - Do not point an icon at a path outside the data folder.
+- Do not put the morning briefing in `dashboard/<source>.md`. Write it to `summaries/<source>.csv`.
+- Do not put a task or a decision in the agent summary. It belongs in `todos/<source>.csv`.
