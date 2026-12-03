@@ -11,9 +11,11 @@ The default folder is `~/NuncAge`. The path is configurable in Settings.
 ```
 NuncAge/
   todos/<source>.csv
+  summaries/<source>.csv
+  summary-details/<source>/<id>.md
   dashboard/<source>.md
   sections/<source>.csv   # optional icons and colors for sections
-  details/<source>/<id>.md # optional longer Markdown for one item
+  details/<source>/<id>.md # optional longer Markdown for one to-do item
   icons/                   # optional shared pictures
   sources.csv
   ticks.csv          # written only by the app; do not commit it
@@ -164,9 +166,36 @@ Admin,icons/receipts.png,#0F766E
 
 Unknown columns are ignored. A missing file is fine. A file that cannot be read, or that has no `section` column, is reported with the other file warnings. A bad icon or a bad color on an otherwise valid row is ignored.
 
+## summaries/<source>.csv
+
+Optional. One file per source, named like the source id: `summaries/planner.csv` for source `planner`. The agent rewrites the whole file and keeps only rows from the last 24 hours. The dashboard shows those rows in an Agent summary card at the top, above the source cards. The card is hidden when no row is in that window. Reading the summary is free.
+
+RFC 4180, with the same quoting rules as `todos/<source>.csv`. Unknown columns are ignored. The last row wins when an id is repeated. A row missing `id`, `title`, or a readable `at` is skipped.
+
+| Column | Required | Meaning |
+| --- | --- | --- |
+| `id` | yes | Unique within this file. |
+| `title` | yes | One short line. Inline Markdown links are shown as links. |
+| `at` | yes | When it happened. ISO 8601, the same forms as `done_at`. |
+| `note` | no | Optional second line under the title. Keep it to two short lines. |
+| `link` | no | Optional `http` or `https` URL. The app opens it from the row. |
+| `icon` | no | Optional icon on the row. Same rules as an item icon. |
+
+A row is shown when `at` is within the last 24 hours of the current time. A time a little ahead of now is still shown. Rows are grouped by source. The source name and icon come from `sources.csv`. Sources follow that file, then any other source name alphabetically. A source with nothing in the window is left out. Within a source, the newest `at` comes first. The row is read-only: there is no checkbox, due date, or tick. A Link button shows when `link` is an `http` or `https` URL. A Details button shows when the details file below exists.
+
+News the user would want at a glance belongs here. A number that matters can be a short row, with the table in the details file. Anything that needs the user to decide, approve, answer, or do belongs in `todos/<source>.csv`.
+
+## summary-details/<source>/<id>.md
+
+Optional longer Markdown for one summary row. `<source>` and `<id>` match the summary CSV. The file name is the contract. There is no details column in the CSV.
+
+The app shows a Details control on that row when the file exists. Opening it renders the Markdown in the same window as to-do details, with Copy and Open in editor. The app does not write these files.
+
+`<source>` and `<id>` must be a single path component: no slashes, no `..`, and no leading dot. The app ignores a path that would leave `summary-details/<source>/`. These files live under `summary-details/`, separate from `details/`.
+
 ## dashboard/<source>.md
 
-Optional. The dashboard shows this Markdown inside that source's card, above the section cards. Items are grouped by `section` in file order. The order of those sections follows the file until the user reorders them in the app; the saved order then wins.
+Optional. The app still reads this file and shows it inside that source's card, above the section cards, so an old note keeps working. The morning briefing belongs in `summaries/<source>.csv`. Items are grouped by `section` in file order. The order of those sections follows the file until the user reorders them in the app; the saved order then wins.
 
 The renderer understands:
 
@@ -198,7 +227,7 @@ Resets **Wed, Nov 18**
 
 Fenced code is shown as plain text. List items are one line each. Inline Markdown (links, bold, italics) is rendered inside those blocks.
 
-Keep the note short: one summary line, a small table of the numbers that matter, and an optional image. Put side-by-side facts in a card row instead of stacking full-width tables.
+The morning briefing belongs in `summaries/<source>.csv`, with a longer table in `summary-details/<source>/<id>.md` when the numbers need room. This dashboard file is still read. When a note stays here, keep it short.
 
 ## details/<source>/<id>.md
 
@@ -215,6 +244,8 @@ Row order is the priority order. Put overdue items and items due today first, th
 Sections start in the order they first appear in the file. The user can drag them on the dashboard. The app saves that order under `.nuncage/section-order.json` and uses it for the dashboard and the menu. The saved order wins over the file. A section that is not in the saved order yet is added at the end, in the file's order. A section that no longer exists is dropped from the saved order. Rewriting the CSV or Markdown does not reset it.
 
 The menu is a normal menu. It grows with its contents. Each source is a disabled header, with its icon when it has one. Under that, each section is a header, with its icon when it has one. Sections follow the saved order when the user has one, and otherwise the file. The menu shows the first N open items of each section, in file order. N is 3, 5, 10, or all of them. The default is 5. Ticking an item takes it off that section's list, and the next open row from the same section takes its place. The menu-bar count is the number of open items that are overdue or due today.
+
+The dashboard leads with an Agent summary card when a summary row falls in the last 24 hours. Rows are grouped by source, using the name and icon from `sources.csv`, in the usual source order. The newest row in a source is first. A source with nothing in the window is left out. The card is hidden when the window is empty. Summary rows are read-only.
 
 The dashboard shows every open item from every source, and completed items for the chosen range. Each source is a card. Each section is a card with its icon, its color, and a count of open and done items. Section cards sit three to a row. Due dates and priority stay on the rows. An overdue date is orange. A date of today uses the accent. When `details/<source>/<id>.md` exists, that row also has a Details control that opens the Markdown. Items are grouped by `section` in file order. Section cards follow the saved order when the user has one. The default range is the current Monday–Sunday week, local time. Settings can keep completed items for the last 7 days, for 30 days, or always.
 
