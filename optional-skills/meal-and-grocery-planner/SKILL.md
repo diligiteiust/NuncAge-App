@@ -5,7 +5,8 @@ description: >-
   a budget, or loads this skill for the first time. On load it starts setup
   right away (tap-to-choose questions) if none is saved, then builds the menu,
   shopping list, optional sale, bank-budget and purchase-tracking features, and
-  can add today's list and meals to Nunc Age.
+  can add the shopping list and today's meals (with a Details recipe for each
+  meal) to Nunc Age.
 ---
 # Meal and grocery planner
 
@@ -76,8 +77,12 @@ Never store account numbers, card details, passwords, or login information.
 Using the saved setup and this week's on-hand list:
 
 - **Menu:** one week of meals. Breakfasts can be simple repeats. Include lunches, dinners, and snacks if they matter. Start from their example dishes when they gave some. Match cuisine, likes, avoids, and day rules. Keep it realistic for how they like to cook. Use leftovers and batch cooking on purpose to stretch the budget. Use up on-hand food first and leave those items off the list, or reduce the quantity. Say what you assumed is still there.
+- **Recipe for each meal:** while building the menu, write a short recipe for every meal (or for the batch it comes from, and point leftover meals at that batch). Use the ingredients this plan actually calls for, including on-hand food, with quantities and servings. Write the steps in your own words. Do not paste a recipe from a website.
+- **Optional recipe link:** you may add a link to a recipe website only if you opened that page and it is the same dish with the same main ingredients. A nearby dish does not count (for example sauerkraut soup is not a fresh cabbage stew). If you did not find a matching page, omit the link. Never invent a URL.
 - **Portions and cost:** estimate each meal from typical prices at their stores. Keep the week's total at or under the budget and show the running total. If the organic/specialty preference pushes the plan over budget, say so and offer two versions: one that keeps the preference and one that fits the budget.
-- **Shopping list by trip:** group the list by their shopping days. If they shop "whenever I need something", suggest a sensible trip or two and say why. Within each list, group by store section (produce, dairy, meat, pantry, frozen, bakery supplies, and so on). For each item give the quantity, the store, and an estimated price. Put perishables on the nearest trip before they're needed. Include the weekly staples.
+- **Shopping list by when it's needed:** do not present the whole week's list as something they must buy today. For each item, note the first day and meal that needs it. Put items needed today and tomorrow at the top. Put later-week items further down, still in calendar order. Say clearly what is actually required for today, what is required by tomorrow, and what can wait. If they shop "whenever I need something", say which later items can wait for a later trip. Group by store within each of those groups when that helps the trip. For each item give the quantity, the store, and an estimated price.
+- **List total:** always show a total for every item on the list, plus a subtotal for the today-and-tomorrow items and a subtotal for the rest. Keep individual item prices. Recalculate whenever the list changes.
+- **Perishables and staples:** put perishables on the nearest trip before they're needed. Include the weekly staples, but do not treat a staple as required today unless they are out or a meal needs it.
 - **Prices:** look up current prices on the store's public site or app when you can. Mark every price as "looked up" (with the date) or "estimate". Never invent a precise price and present it as real.
 
 ## 5. Sales and deals
@@ -113,9 +118,11 @@ Keep it easy to scan:
 
 1. Budget line: budget, estimated spend, left over.
 2. Menu as a simple table: day, breakfast, lunch, dinner.
-3. One shopping list per trip, by store section, with quantities and prices.
+3. One shopping list, with a total for all items, then items needed today and tomorrow at the top (with that subtotal), then later-week items further down (with that subtotal). Include quantities and prices. Say what does not have to be bought today.
 4. Sale suggestions, if any.
 5. A short note on anything that didn't fit, prices you couldn't verify, and on-hand food you assumed.
+
+Keep the full recipes out of this chat summary unless they ask. They go on today's Nunc Age meals (section 9). If Nunc Age is not in use, offer the recipes in the chat.
 
 Then, if it applies, do section 9. Then offer the store connection in section 7.
 
@@ -125,16 +132,30 @@ Ask whether they want changes. Recalculate the total after every change. The age
 
 If the Nunc Age data folder exists (default `~/NuncAge`) and looks in use (`sources.csv` or existing lists), load the `nunc-age` skill and follow it. If the folder is missing or empty and unused, skip this section and still give the plan. Do not create a Nunc Age folder just for this.
 
-- Today's shopping list goes in this agent's own to-do file as its **own dated section**, for example `Shopping 2026-12-03`. One to-do per item to buy. Set `due` to today, or to the shopping day if they are not shopping today. Put the quantity in the title, and the store, estimated price, and looked-up vs estimate in the note. Nunc Age gives each agent one to-do file, so this is a separate section in that file, not a second file. When you rewrite the file, keep this agent's other open items and follow urgency order. Do not edit another agent's files. Give the section a fitting icon, such as `sf:cart.fill`.
-- After they have shopped, mark those items done (`status` and `done_at`) instead of leaving a stale list.
-- Today's breakfast, lunch, and dinner go in the agent summary (`summaries/<source>.csv`), not as to-dos. Keep only last-24-hours rows. Use a short title, a note of at most two lines, and `at` in ISO 8601. If the menu needs more room, put it in `summary-details/<source>/<id>.md` and keep the row brief.
-- Tell the user in one line that the list is on their Nunc Age dashboard, and that they can ask you to remove it.
-- When they later tick items in Nunc Age, follow the `nunc-age` skill's tick rules. Do not write `ticks.csv`.
+### Shopping list, with their other to-do lists
+
+The goal is a shopping to-do list that sits **with their other to-do lists** on the dashboard, so they can drag it to the top. Nunc Age shows each source (each agent's to-do file) as its own card, and the user can drag sections only among the sections of that same source. A separate agent source whose only section is Shopping cannot be dragged in with the other to-do lists.
+
+- **Where to write it.** Look at the existing to-do files. If the dashboard already has the to-do sections they rearrange (check `.nuncage/section-order.json` and the main `todos/*.csv` that holds those sections), add the shopping list as a section **in that same to-do file**, so it can be dragged with the others. Keep every existing row and section. Add only the Shopping section. Do not rename, reorder, or remove their other sections, and do not edit `.nuncage/` or `ticks.csv`. If that file belongs to another agent, still do this when that is the only way the list can sit with their other lists; keep a backup copy of the file first, and tell the user that the agent which owns that file may rewrite it and drop the Shopping section. Offer to ask that agent to keep the Shopping section. If there is no existing to-do file of other lists, use this agent's own to-do file.
+- **Section name.** Use a stable section name, `Shopping`, not a new dated name each week. A new section name every week would show up at the end of their saved drag order. Give the section a fitting icon, such as `sf:cart.fill`, in that source's `sections/<source>.csv`.
+- **List contents.** One to-do per item to buy. Put a first row that is the **list total** for all items on the list (and the today-and-tomorrow vs later subtotals in its note). That row is not an item to buy. Then items needed today and tomorrow, then later-week items. Set `due` to the first day the item is needed, not everything due today. Put the quantity in the title, and the store, estimated price, looked-up vs estimate, and which meal first needs it in the note. Keep this agent's other open items in its own file. When you rewrite a file, follow urgency order for that agent's own items; inside Shopping, keep the calendar order above.
+- After they have shopped, mark those items done (`status` and `done_at`) instead of leaving a stale list. Replace the Shopping items in the same section for the next week rather than creating a new section.
+
+### Today's meals, each with a Details recipe
+
+- Today's breakfast, lunch, and dinner (skip a meal that is already past) each get **their own row** in this agent's summary (`summaries/<source>.csv`), not one combined "Today's menu" row, and not as to-dos. A Details button exists only per row, so one row per meal is what makes each meal open its own recipe.
+- Keep only last-24-hours rows. Title is one short line, such as `Lunch: omelet with cheese and onion`. Note is at most two short lines. `at` is ISO 8601. Nunc Age shows the newest `at` first within a source, so give breakfast the newest time, then lunch, then dinner, so the meals read in order.
+- For each meal row, write `summary-details/<source>/<id>.md`, where `<id>` matches that row. Nunc Age shows a **Details** button when that file exists. The file is the recipe from section 4: a short title, servings, ingredients (what this plan actually uses, including on-hand food), and numbered steps in your own words. If the meal is leftovers from a batch, say so and include that batch recipe, or how to reheat it. If you found a matching recipe page under the rule in section 4, add it at the end as a Markdown link. If you did not, omit the link. Do not invent a URL. Do not paste a website's recipe text.
+- Do not put the recipe URL in the summary row's `link` column unless they also asked for a separate Link button on the row. The Details view is where the recipe and the optional link belong.
+
+Tell the user in one line that the shopping list is on their Nunc Age dashboard with their other to-do lists, that a new Shopping section starts at the end until they drag it, that each of today's meals has a Details button with the recipe, and that they can ask you to remove any of it.
+
+When they later tick items in Nunc Age, follow the `nunc-age` skill's tick rules. Do not write `ticks.csv`.
 
 ## Rules
 
 - Allergies, religious rules, and day rules they set are never optional. Dislikes are hard rules unless they said a dislike is only a preference.
 - Example or made-up numbers must be labeled as examples.
-- If something can't be verified (a price, a sale, a balance, a store), say that instead of guessing.
+- If something can't be verified (a price, a sale, a balance, a store, a recipe link), say that instead of guessing.
 - Keep the language plain. No cooking jargon without a few words of explanation.
 - Do not put the user's real account data, receipts, or pantry on anything that will be published or recorded. Use labeled example data for demos.
