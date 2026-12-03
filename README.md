@@ -14,18 +14,21 @@ This public repository is for [issues](https://github.com/diligiteiust/NuncAge-A
 
 ## Install the skills
 
-There are two skills:
+There are three skills:
 
 - **nunc-age** — how an agent talks to the app (the folder, the CSV and Markdown files, and tick notifications)
 - **nunc-age-starter** — a sample dashboard and a few common lists. From Nunc Age 2.6, the app writes these into an empty folder on first launch
+- **meal-and-grocery-planner** — a weekly meal menu and grocery list that fits a budget. On first load it walks a non-technical user through tap-to-choose setup. If Nunc Age is in use, it can put today's shopping list in a dated to-do section and today's meals in the agent summary.
 
 ### From the app
 
-In Nunc Age 1.1 or later, open Settings and use **Install for agents on this Mac**. That copies both skills into the skill folders of the agents it finds (Cursor, Claude Code, Codex, and the shared `~/.agents/skills` folder). Use **Save a zip** if you need to upload a skill to Claude on the web.
+In Nunc Age 1.1 or later, open Settings and use **Install for agents on this Mac**. That copies the nunc-age and nunc-age-starter skills into the skill folders of the agents it finds (Cursor, Claude Code, Codex, and the shared `~/.agents/skills` folder). Use **Save a zip** if you need to upload those two skills to Claude on the web.
+
+This repository does not contain the app's install logic. Those buttons copy nunc-age and nunc-age-starter. Copy meal-and-grocery-planner from `skills/meal-and-grocery-planner`, or install it with the command below, until a future app version includes it.
 
 ### Grok Bot
 
-Grok Bot runs on its own computer, so nothing is copied onto your Mac for it. In Nunc Age 1.3 or later, Settings has a **Copy prompt** button for Grok Bot. Paste that prompt into a Grok Bot chat. It asks Grok Bot to install both skills from this repository, connect to your Nunc Age data folder, and create your first list.
+Grok Bot runs on its own computer, so nothing is copied onto your Mac for it. In Nunc Age 1.3 or later, Settings has a **Copy prompt** button for Grok Bot. Paste that prompt into a Grok Bot chat. It asks Grok Bot to install the nunc-age and nunc-age-starter skills from this repository, connect to your Nunc Age data folder, and create your first list. That prompt does not install meal-and-grocery-planner. Copy it from `skills/meal-and-grocery-planner`, or install it with the command below, until a future app version includes it.
 
 ### From this repository
 
@@ -33,7 +36,7 @@ Grok Bot runs on its own computer, so nothing is copied onto your Mac for it. In
 npx skills add diligiteiust/NuncAge-App -g
 ```
 
-That installs the skills for your user account, in every supported agent the installer knows about. You can also clone this repository and copy `skills/nunc-age` and `skills/nunc-age-starter` into your agent's skills folder yourself.
+That installs the skills in this repository for your user account, in every supported agent the installer knows about. The installer scans `skills/`, so this includes meal-and-grocery-planner along with nunc-age and nunc-age-starter. You can also clone this repository and copy `skills/nunc-age`, `skills/nunc-age-starter`, and `skills/meal-and-grocery-planner` into your agent's skills folder yourself.
 
 ## File format
 
