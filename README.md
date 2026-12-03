@@ -19,9 +19,13 @@ There are two skills:
 - **nunc-age** — how an agent talks to the app (the folder, the CSV and Markdown files, and tick notifications)
 - **nunc-age-starter** — a sample dashboard and a few common lists. From Nunc Age 2.6, the app writes these into an empty folder on first launch
 
+These two are the main skills. Optional skills are listed [below](#optional-skills), and you install each one on its own.
+
 ### From the app
 
 In Nunc Age 1.1 or later, open Settings and use **Install for agents on this Mac**. That copies both skills into the skill folders of the agents it finds (Cursor, Claude Code, Codex, and the shared `~/.agents/skills` folder). Use **Save a zip** if you need to upload a skill to Claude on the web.
+
+From Nunc Age 2.17, Settings also lists the optional skills. Each one has its own **Install** button, and is greyed out once it's installed.
 
 ### Grok Bot
 
@@ -33,7 +37,21 @@ Grok Bot runs on its own computer, so nothing is copied onto your Mac for it. In
 npx skills add diligiteiust/NuncAge-App -g
 ```
 
-That installs the skills for your user account, in every supported agent the installer knows about. You can also clone this repository and copy `skills/nunc-age` and `skills/nunc-age-starter` into your agent's skills folder yourself.
+That installs nunc-age and nunc-age-starter for your user account, in every supported agent the installer knows about. It doesn't install the optional skills. You can also clone this repository and copy `skills/nunc-age` and `skills/nunc-age-starter` into your agent's skills folder yourself.
+
+## Optional skills
+
+Optional skills live in `optional-skills/`. Install only the ones you want.
+
+- **meal-and-grocery-planner** — a weekly meal menu and grocery list that fits a budget. The first time it loads, it walks you through setup with tap-to-choose questions. If you use Nunc Age, it can put today's shopping list in a dated to-do list and today's meals in the agent summary.
+
+To install it:
+
+```sh
+npx skills add https://github.com/diligiteiust/NuncAge-App/tree/main/optional-skills/meal-and-grocery-planner -g
+```
+
+Or copy the `optional-skills/meal-and-grocery-planner` folder into your agent's skills folder.
 
 ## File format
 
