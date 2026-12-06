@@ -1,6 +1,12 @@
 ---
 name: nunc-age
-description: Connect to Nunc Age, a macOS menu-bar TODO and dashboard app that reads a shared folder of CSV and Markdown files. Use when installing or configuring Nunc Age, writing or updating the user's to-do lists, agent summary, or dashboard, capturing tasks that come up in conversation, registering a notify URL, or handling a tick (done, undone, or a due date change) from the app.
+description: >-
+  Connect to Nunc Age, a macOS menu-bar TODO and dashboard app that reads a
+  shared folder of CSV and Markdown files. Use when installing or configuring
+  Nunc Age, writing or updating the user's to-do lists, agent summary, or
+  dashboard, capturing tasks that come up in conversation, adding items that
+  need a review or a decision (answer options), registering a notify URL, or
+  handling a tick (done, undone, an answer, or a due date change) from the app.
 ---
 
 # Nunc Age
@@ -84,6 +90,33 @@ Do not put the morning briefing in `dashboard/<source>.md`. The app still reads 
 
 While you talk with the user, add a to-do to your CSV whenever something comes up that someone has to do later, without being asked. That includes things the user says they will do, decisions or approvals waiting on the user, follow-ups you promised, deadlines, and ideas the user wants to keep. Add it right away. Use a short, specific title, put the context in `note`, and set `due` when a date was mentioned. When the item comes with a draft or longer context, such as an email draft, write that to `details/<source>/<id>.md` and keep the title short. Then tell the user in one line, for example "Added to your Nunc Age list: …", so they can say "remove it". Do not add small talk, questions you answer on the spot, or anything already finished. Look for an existing open item first and update it rather than adding a duplicate. When the work gets done later, mark the item done yourself. If the user says to stop capturing, stop.
 
+## Items that need an answer
+
+A plain checkbox only tells you the user is done with something. When the item asks the user to judge or decide, a tick is not a yes. Give those rows `options`, so the user picks an answer instead of just ticking the box.
+
+Use options when the item asks the user to:
+
+- review or approve something: a draft, a design, a document, a pull request, release notes
+- choose between paths: ship or wait, plan A or plan B
+- confirm a fact you are unsure of
+
+For a review, use a positive choice plus free text:
+
+```
+id,title,...,options,allow_other
+r1,Review the 2.5 release notes,...,Looks good,true
+```
+
+The user then sees **Looks good** and **Other…**. Other… opens a text field, which is where feedback goes. Add a separate rejection choice, such as `Looks good|Not now`, when a plain no is a real answer. Keep choices short (one to four words) and at most four of them.
+
+Leave `options` empty for real chores the user simply does, such as "Pay the electric bill" or "Call the dentist". A tick there means done.
+
+When the answer arrives:
+
+- Act only on what the user picked. `Looks good` means approved. Never read a plain `done` tick on an item with options as approval.
+- `answer_type` `other` is feedback. Read it, do the revision, and tell the user what changed. If the revised work needs another look, add a new item with a new `id`. An answer is final and the user cannot untick it, so do not reopen the old row.
+- Put the answer in that row's `note` when you mark it done (for example `Answer: Looks good`), so the file shows what was decided.
+
 ## Urgency ordering
 
 Row order is the priority order. Put overdue items and items due today first, then items that are blocking an agent or a person, then items with `priority` 1 and items whose `due` date is near, then quick wins, then the rest. Re-sort whenever you rewrite the file.
@@ -162,3 +195,4 @@ Grok Bot is a hosted assistant. It runs on its own cloud computer, not on the us
 - Do not point an icon at a path outside the data folder.
 - Do not put the morning briefing in `dashboard/<source>.md`. Write it to `summaries/<source>.csv`.
 - Do not put a task or a decision in the agent summary. It belongs in `todos/<source>.csv`.
+- Do not ask the user to review or decide something with a bare checkbox. Give the row `options`.
