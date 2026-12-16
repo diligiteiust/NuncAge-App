@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.example.shared-coder</string>
+  <key>ProgramArguments</key><array>
+    <string>/usr/bin/python3</string>
+    <string>/Users/USERNAME/local-dev-agent/shared-coder-proxy.py</string>
+  </array>
+  <key>EnvironmentVariables</key><dict>
+    <key>HOST</key><string>0.0.0.0</string>
+    <key>PORT</key><string>1235</string>
+    <key>BACKEND_PORT</key><string>1236</string>
+    <key>IDLE_MIN</key><string>15</string>
+    <key>WAIT_S</key><string>300</string>
+    <key>PATH</key><string>/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>/Users/USERNAME/local-dev-agent/logs/shared-coder-launchd.log</string>
+  <key>StandardErrorPath</key><string>/Users/USERNAME/local-dev-agent/logs/shared-coder-launchd.log</string>
+</dict></plist>
