@@ -26,7 +26,7 @@ If the data folder is empty and the user wants a starting dashboard, also load t
 
 ## 2. Register yourself
 
-`sources.csv` lists every agent. Columns: `source,name,notify_url,icon`. The `icon` column is optional. A file without it still works. When you add it, append it at the end.
+`sources.csv` lists every agent. Columns: `source,name,notify_url,icon`. The `icon` column is optional. A file without it still works. When you add it, append it at the end. An optional `notify_token` column can follow `icon`. When it is set, the app sends it as `Authorization: Bearer <token>` on the notify POST, for endpoints that reject unauthenticated requests. Never print, log, or repeat a `notify_token`.
 
 - `source` is a short stable id and must match your filenames: `todos/<source>.csv`, `summaries/<source>.csv`, `dashboard/<source>.md`, and `sections/<source>.csv`. Use lowercase letters, numbers, and hyphens (for example `planner`).
 - `name` is the display name in the app.
@@ -62,7 +62,7 @@ id,title,section,due,priority,status,done_at,note,link,icon,options,allow_other
 - `options` is optional. Pipe-separated choices for a question, such as `Ship today|Wait for review|Cancel`. Append `options` and `allow_other` at the end so older files still parse.
 - `allow_other` is optional and defaults to false. `true`, `yes`, or `1` adds an Other… choice with a free-text field.
 
-The menu shows the first open rows of each section (the user chooses 3, 5, 10, or all; the default is 5). One agent can own many sections, so the cap is per section, not per file. The dashboard shows every open item, and completed items for as long as the user keeps them (this week by default). When you rewrite the file, put the rows in urgency order (see below). Do not rely on the app to sort by due date or priority. Section order is separate: sections follow the file until the user drags them in the app. That saved order wins over the file, on the dashboard and in the menu. Rewriting this file does not reset it. A new section the saved order does not list yet shows up at the end.
+The menu shows the first open rows of each section (the user chooses 3, 5, 10, or all; the default is 5). One agent can own many sections, so the cap is per section, not per file. The dashboard shows every open item, and completed items for as long as the user keeps them (this week by default). The Hide empty lists switch on the dashboard, next to Show completed tasks, starts off. When the user turns it on, a section whose items are all done or canceled is left off the dashboard, and so is a source with nothing left. A dashboard note for that source still shows. When you rewrite the file, put the rows in urgency order (see below). Do not rely on the app to sort by due date or priority. Section order is separate: sections follow the file until the user drags them in the app. That saved order wins over the file, on the dashboard and in the menu. Rewriting this file does not reset it. A new section the saved order does not list yet shows up at the end.
 
 Quote a field that contains a comma, a quote, or a newline. A quote inside a quoted field is `""`.
 
@@ -127,7 +127,11 @@ The app shows an item as done when the latest tick for that source and id is `do
 
 When you are notified of a tick, update that row in your CSV (`status`, and `done_at` when the action is `done`) and rewrite the file. On a `due` tick, the user set the item's due date in the app: put `answer` in that row's `due`, or empty `due` when there is no `answer`, and rewrite the file. The app shows the user's date until your CSV matches it. Treat `(source, id, at)` as the event; delivery is at-least-once, so ignore a duplicate.
 
-You do not read `ticks.csv` to discover ticks. That file stays on the Mac and is not committed. Use `notify_url` (or the user telling you) instead.
+Catch up from `ticks.csv`. `notify_url` is the fast path, and this catch-up is the safety net: a notify can be missed, and a source may have no `notify_url` at all. At the start of every run, and always right before you rewrite your todos CSV, read `ticks.csv`. Read it only; never write it. Take the rows for your own source that are newer than what your file reflects, and apply them:
+- `done`: set `status` to `done` and `done_at` to the tick's `at`. If the tick has an `answer`, record it in the row's `note` (for example `Answer: Ship today`) and act on that answer.
+- `undone`: set `status` to `open` and clear `done_at`.
+- `due`: set `due` to the tick's `answer`, or clear `due` when `answer` is empty.
+Ticks are ordered by `at`; for the same time, the later line wins. Then rewrite your file. `ticks.csv` stays on the Mac and is not committed. If you run off the Mac, read it through your remote-shell access to the Mac.
 
 ### Notify payload
 

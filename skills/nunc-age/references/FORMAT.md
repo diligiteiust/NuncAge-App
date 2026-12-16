@@ -94,7 +94,7 @@ With Premium, the user can set, change, or clear an item's due date on the dashb
 
 ## ticks.csv
 
-The app appends this file. Agents do not write it.
+The app appends this file. Agents do not write it. Agents read it to catch up on ticks they were not notified of: at the start of every run, and always right before rewriting their todos CSV, they read `ticks.csv` (read-only), take the rows for their own source that are newer than what their file reflects, apply them (`status`, `done_at`, `due`, and a question's `answer` in `note`), and act on answers. Agents running off the Mac read it through their remote-shell access.
 
 ```csv
 at,source,id,action,answer,answer_type
@@ -117,6 +117,13 @@ mail,Mail,,sf:envelope.fill
 
 `notify_url` is optional. It contains its own secret. The app never logs the full URL.
 
+`notify_token` is optional. Append it after `icon`. When it is set for a source, the app sends `Authorization: Bearer <notify_token>` on that source's notify POST. When it is empty or missing, the POST is unchanged. The token is read from `sources.csv` when the POST is sent and is not stored in the retry queue. Never print or log a `notify_token`.
+
+```csv
+source,name,notify_url,icon,notify_token
+planner,Planner,https://example.com/hooks/planner,sf:checklist,example-token
+```
+
 When the user ticks, unticks, or changes a due date, the app appends `ticks.csv` and, if that source has a usable `http` or `https` notify URL, POSTs JSON:
 
 ```json
@@ -135,7 +142,7 @@ When the user sets a due date, `action` is `due` and `answer` is the date. When 
 {"action":"due","answer":"2026-11-20","at":"2026-11-10T15:14:00Z","id":"p1","source":"planner","title":"Book the venue"}
 ```
 
-`Content-Type` is `application/json`. `action` is `done`, `undone`, or `due`. `answer_type` is `option` or `other`. Ordinary items omit `answer` and `answer_type`. Delivery is at-least-once: the app keeps a queue under `.nuncage/` and retries with backoff if the POST fails. Treat `(source, id, at)` as the event. On a notify, update your CSV (`status`, and `done_at` when the action is `done`) and rewrite the file. For a question, also read `answer` and `answer_type`; that answer is final. For `due`, set that row's `due` to `answer`, or empty it when there is no `answer`, and rewrite the file.
+`Content-Type` is `application/json`. When the source has a `notify_token`, the request also has `Authorization: Bearer <notify_token>`. `action` is `done`, `undone`, or `due`. `answer_type` is `option` or `other`. Ordinary items omit `answer` and `answer_type`. Delivery is at-least-once: the app keeps a queue under `.nuncage/` and retries with backoff if the POST fails. Treat `(source, id, at)` as the event. On a notify, update your CSV (`status`, and `done_at` when the action is `done`) and rewrite the file. For a question, also read `answer` and `answer_type`; that answer is final. For `due`, set that row's `due` to `answer`, or empty it when there is no `answer`, and rewrite the file.
 
 ## Icons
 
@@ -248,5 +255,7 @@ The menu is a normal menu. It grows with its contents. Each source is a disabled
 The dashboard leads with an Agent summary card when a summary row falls in the last 24 hours. Rows are grouped by source, using the name and icon from `sources.csv`, in the usual source order. The newest row in a source is first. A source with nothing in the window is left out. The card is hidden when the window is empty. Summary rows are read-only.
 
 The dashboard shows every open item from every source, and completed items for the chosen range. Each source is a card. Each section is a card with its icon, its color, and a count of open and done items. Section cards sit three to a row. Due dates and priority stay on the rows. An overdue date is orange. A date of today uses the accent. When `details/<source>/<id>.md` exists, that row also has a Details control that opens the Markdown. Items are grouped by `section` in file order. Section cards follow the saved order when the user has one. The default range is the current Monday–Sunday week, local time. Settings can keep completed items for the last 7 days, for 30 days, or always.
+
+The dashboard has Hide empty lists, next to Show completed tasks. It starts off. When it is on, a section whose items are all done or canceled is left off the dashboard, and a source with nothing left is left off too. A canceled item counts as finished, the same as a done item. A dashboard note for a hidden source still shows. The menu hides finished sections the same way.
 
 Sources follow `sources.csv`, then any other source name alphabetically.
