@@ -136,7 +136,17 @@ mail,Mail,,sf:envelope.fill
 
 `notify_url` is optional. It contains its own secret. The app never logs the full URL.
 
-`notify_token` is optional. Append it after `icon`. When it is set for a source, the app sends `Authorization: Bearer <notify_token>` on that source's notify POST. When it is empty or missing, the POST is unchanged. The token is read from `sources.csv` when the POST is sent and is not stored in the retry queue. Never print or log a `notify_token`.
+Every notify POST carries an `X-NuncAge-Signature` header signed with a shared per-folder HMAC-SHA256 secret stored in `.nuncage/webhook-signing-secret` (mode `0600`, auto-generated on first use and excluded from Git). The header uses Stripe-style format:
+
+```
+X-NuncAge-Signature: t=<unix_seconds>,v1=<hex_hmac_sha256>
+```
+
+Here `t` is the Unix timestamp in whole seconds and `v1` is the lowercase hex HMAC-SHA256 digest of `"<t>." + raw_body` using the trimmed UTF-8 secret from `.nuncage/webhook-signing-secret`. Grok Bot registers this secret automatically on its webhook routine using `set_sender_secret` with `signatureHeader: "X-NuncAge-Signature"`.
+
+For agents that require an `Authorization: Bearer <token>` header instead of HMAC signing, users can save an optional per-agent token in Nunc Age **Settings → Webhooks** (stored locally in `.nuncage/webhook-tokens.json`, mode `0600`, excluded from Git). When a token is set in Settings for a source, the app sends `Authorization: Bearer <token>` alongside `X-NuncAge-Signature`.
+
+`notify_token` in `sources.csv` (optional column after `icon`) remains supported as a legacy fallback when no Settings token is set for that source. Tokens are read when the POST is sent and are never stored in the retry queue. Never print or log any signing secret or Bearer token.
 
 ```csv
 source,name,notify_url,icon,notify_token
@@ -167,7 +177,7 @@ When the user adds an item, `action` is `added`. `section` is there when the use
 {"action":"added","at":"2026-12-17T17:00:00Z","id":"u-3f9a1c2e","section":"Bugs","source":"planner","title":"Crash when the window closes"}
 ```
 
-`Content-Type` is `application/json`. When the source has a `notify_token`, the request also has `Authorization: Bearer <notify_token>`. `action` is `done`, `undone`, `due`, or `added`. `answer_type` is `option` or `other`. Ordinary items omit `answer` and `answer_type`. Delivery is at-least-once: the app keeps a queue under `.nuncage/` and retries with backoff if the POST fails. Treat `(source, id, at)` as the event. On a notify, update your CSV (`status`, and `done_at` when the action is `done`) and rewrite the file. For a question, also read `answer` and `answer_type`; that answer is final. For `due`, set that row's `due` to `answer`, or empty it when there is no `answer`, and rewrite the file. For `added`, add the item to your CSV with the same `id`, as described under `added.csv`, and rewrite the file.
+`Content-Type` is `application/json`, and every request includes `X-NuncAge-Signature: t=<unix>,v1=<hex HMAC-SHA256 of t.body>` signed with `.nuncage/webhook-signing-secret`. When the source has a Bearer token in Settings (`.nuncage/webhook-tokens.json`) or a legacy `notify_token` in `sources.csv`, the request also includes `Authorization: Bearer <token>`. `action` is `done`, `undone`, `due`, or `added`. `answer_type` is `option` or `other`. Ordinary items omit `answer` and `answer_type`. Delivery is at-least-once: the app keeps a queue under `.nuncage/` and retries with backoff if the POST fails. Treat `(source, id, at)` as the event. On a notify, update your CSV (`status`, and `done_at` when the action is `done`) and rewrite the file. For a question, also read `answer` and `answer_type`; that answer is final. For `due`, set that row's `due` to `answer`, or empty it when there is no `answer`, and rewrite the file. For `added`, add the item to your CSV with the same `id`, as described under `added.csv`, and rewrite the file.
 
 ## Icons
 
