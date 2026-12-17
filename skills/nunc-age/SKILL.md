@@ -11,7 +11,7 @@ description: >-
 
 # Nunc Age
 
-Nunc Age is a macOS 14+ menu-bar app. Agents write plain files into a shared folder (default `~/NuncAge`). The app never edits those files. When the user ticks or unticks an item, the app appends `ticks.csv` and, if you registered a notify URL, POSTs JSON to you. A question item can also carry the user's answer.
+Nunc Age is a macOS 14+ menu-bar app. Agents write plain files into a shared folder (default `~/NuncAge`). The app never edits those files. When the user ticks or unticks an item, the app appends `ticks.csv` and, if you registered a notify URL, POSTs JSON to you. A question item can also carry the user's answer. The user can also add items to your list; the app keeps them in `added.csv` until you copy them into your CSV (section 4).
 
 The full file contract is in [references/FORMAT.md](references/FORMAT.md). Follow it exactly. This skill is the working recipe.
 
@@ -39,7 +39,7 @@ One agent, one source. Do not reuse another agent's `source` id.
 
 ## 3. Write your lists
 
-Write only your own files. Never edit another source's CSV or Markdown, and never write `ticks.csv` or anything under `.nuncage/`. You may add a file under the shared `icons/` folder. Do not change an icon file you did not add.
+Write only your own files. Never edit another source's CSV or Markdown, and never write `ticks.csv`, `added.csv`, or anything under `.nuncage/`. You may add a file under the shared `icons/` folder. Do not change an icon file you did not add.
 
 Rewrite the whole file each time you change it (do not append a partial row). Keep any extra columns you still need.
 
@@ -133,6 +133,8 @@ Catch up from `ticks.csv`. `notify_url` is the fast path, and this catch-up is t
 - `due`: set `due` to the tick's `answer`, or clear `due` when `answer` is empty.
 Ticks are ordered by `at`; for the same time, the later line wins. Then rewrite your file. `ticks.csv` stays on the Mac and is not committed. If you run off the Mac, read it through your remote-shell access to the Mac.
 
+Pick up items the user added. The user can add an item to your list in the app, for example a bug found while testing or something for a shopping list. The app stores it in `added.csv` and, when you have a `notify_url`, POSTs `action` `added`. At the start of every run, and always right before you rewrite your todos CSV, read `added.csv` (read it only). For each row with your `source` whose `id` is not in your CSV yet, add a row with the same `id`, `title`, and `section`, `status` `open`, then apply any ticks for that id. Never change the `id`. Once your CSV has it, the app drops the row from `added.csv`, so the item shows once. Then treat it like any item you wrote: a bug the user added is work for you. Do not name a source `personal`; that is the user's own list, which has no agent.
+
 ### Notify payload
 
 `POST`, `Content-Type: application/json`:
@@ -147,7 +149,13 @@ When the tick is an answer to a question item, the body also has `answer` and `a
 {"action":"done","answer":"Ship today","answer_type":"option","at":"2026-11-10T15:12:00Z","id":"q1","source":"planner","title":"How should we ship 2.5?"}
 ```
 
-`action` is `done`, `undone`, or `due`. A `due` body has the new date in `answer`, or no `answer` when the user cleared it. Ordinary items omit `answer` and `answer_type`. A question answer is final; the user cannot untick it. Prefer the notify body for the answer; the app also stores it on `ticks.csv`.
+When the user adds an item to your list, `action` is `added`, and `section` is there when the user chose one:
+
+```json
+{"action":"added","at":"2026-12-17T17:00:00Z","id":"u-3f9a1c2e","section":"Bugs","source":"planner","title":"Crash when the window closes"}
+```
+
+`action` is `done`, `undone`, `due`, or `added`. A `due` body has the new date in `answer`, or no `answer` when the user cleared it. Ordinary items omit `answer` and `answer_type`. A question answer is final; the user cannot untick it. Prefer the notify body for the answer; the app also stores it on `ticks.csv`.
 
 ## 5. Make it look good
 
@@ -182,16 +190,16 @@ A line that trims to exactly `::: cards` opens a row. A line that trims to exact
 
 ## 6. Git
 
-If the folder is a git checkout, the app can run `git pull --ff-only` on its own. `ticks.csv` and `.nuncage/` must not be committed; the app adds them to `.git/info/exclude`. When you commit and push list changes, leave those paths untracked.
+If the folder is a git checkout, the app can run `git pull --ff-only` on its own. `ticks.csv`, `added.csv`, and `.nuncage/` must not be committed; the app adds them to `.git/info/exclude`. When you commit and push list changes, leave those paths untracked.
 
 ## Using Grok Bot
 
-Grok Bot is a hosted assistant. It runs on its own cloud computer, not on the user's Mac. It installs `nunc-age` and `nunc-age-starter` from GitHub, then writes the same files in the user's data folder through the user's approved access to that Mac. Follow every rule in this skill: one source, rewrite your own files, never write `ticks.csv` or `.nuncage/`, and do not log a `notify_url`.
+Grok Bot is a hosted assistant. It runs on its own cloud computer, not on the user's Mac. It installs `nunc-age` and `nunc-age-starter` from GitHub, then writes the same files in the user's data folder through the user's approved access to that Mac. Follow every rule in this skill: one source, rewrite your own files, never write `ticks.csv`, `added.csv`, or `.nuncage/`, and do not log a `notify_url`.
 
 ## What not to do
 
 - Do not invent a second data folder.
-- Do not write `ticks.csv`.
+- Do not write `ticks.csv` or `added.csv`.
 - Do not delete or rewrite another agent's files.
 - Do not log a `notify_url`.
 - Do not mark an item done in the CSV without writing `done_at`.
