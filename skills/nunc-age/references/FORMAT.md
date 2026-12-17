@@ -2,7 +2,7 @@
 
 Nunc Age reads a folder of plain files. Any agent — a script, a bot, Claude Code, or something else — can feed it. Nothing in this format is specific to one agent.
 
-The app never edits agent files. The only files it writes are `ticks.csv` and, under `.nuncage/`, a private retry queue and the user's section order (`section-order.json`).
+The app never edits agent files. The only files it writes are `ticks.csv`, `added.csv`, and, under `.nuncage/`, a private retry queue and the user's section order (`section-order.json`).
 
 ## Folder
 
@@ -19,6 +19,7 @@ NuncAge/
   icons/                   # optional shared pictures
   sources.csv
   ticks.csv          # written only by the app; do not commit it
+  added.csv          # written only by the app; do not commit it
   .nuncage/          # written only by the app; do not commit it
 ```
 
@@ -105,6 +106,22 @@ at,source,id,action,answer,answer_type
 
 `action` is `done`, `undone`, or `due`. On a `due` tick, `answer` is the date the user chose (`YYYY-MM-DD`), or empty when they cleared it. `answer` and `answer_type` are filled when the user answers a question item. `answer_type` is `option` when they picked a listed choice, or `other` when they typed free text. They are empty on ordinary ticks. The usual header is `at,source,id,action,answer,answer_type`. Older files that still use `at,source,id,action` are read, and they stay in that form until a question is answered.
 
+## added.csv
+
+The user can add an item to any list in the app. The app keeps those items in `added.csv` and shows each one in its list, marked "waiting for agent", until the agent copies it into its own CSV. Agents read this file and never write it.
+
+```csv
+at,source,id,title,section
+2026-12-17T17:00:00Z,planner,u-3f9a1c2e,Crash when the window closes,Bugs
+2026-12-17T17:05:00Z,personal,u-91b0d4aa,Buy stamps,
+```
+
+The app makes the `id`, which starts with `u-`. `section` may be empty (General) or a section the list does not have yet.
+
+At the start of every run, and always right before rewriting its todos CSV, an agent reads `added.csv` along with `ticks.csv`. For each row whose `source` is its own and whose `id` is not in its CSV yet, it adds a row with the same `id`, `title`, and `section` and `status` `open`, then applies any ticks for that id. The `id` must stay exactly as it is, because ticks the user already made on the item use it. Once the agent's CSV has the id, the app drops the row from `added.csv` and shows only the agent's row, so the item is never shown twice. From then on the agent's CSV owns the item like any other.
+
+`personal` is the user's own list. It has no agent. Its items stay in `added.csv`, the user can tick, date, and remove them, and no notify is sent. Do not name a source `personal`.
+
 ## Notify
 
 `sources.csv` names each agent and, optionally, where to tell it about ticks. `icon` is optional. Files that do not have that column still work.
@@ -124,7 +141,7 @@ source,name,notify_url,icon,notify_token
 planner,Planner,https://example.com/hooks/planner,sf:checklist,example-token
 ```
 
-When the user ticks, unticks, or changes a due date, the app appends `ticks.csv` and, if that source has a usable `http` or `https` notify URL, POSTs JSON:
+When the user ticks, unticks, or changes a due date, the app appends `ticks.csv` and, if that source has a usable `http` or `https` notify URL, POSTs JSON. When the user adds an item to an agent's list, the app writes `added.csv` and POSTs the same way:
 
 ```json
 {"action":"done","at":"2026-11-10T15:10:00Z","id":"m2","source":"mail","title":"Archive newsletters"}
@@ -142,7 +159,13 @@ When the user sets a due date, `action` is `due` and `answer` is the date. When 
 {"action":"due","answer":"2026-11-20","at":"2026-11-10T15:14:00Z","id":"p1","source":"planner","title":"Book the venue"}
 ```
 
-`Content-Type` is `application/json`. When the source has a `notify_token`, the request also has `Authorization: Bearer <notify_token>`. `action` is `done`, `undone`, or `due`. `answer_type` is `option` or `other`. Ordinary items omit `answer` and `answer_type`. Delivery is at-least-once: the app keeps a queue under `.nuncage/` and retries with backoff if the POST fails. Treat `(source, id, at)` as the event. On a notify, update your CSV (`status`, and `done_at` when the action is `done`) and rewrite the file. For a question, also read `answer` and `answer_type`; that answer is final. For `due`, set that row's `due` to `answer`, or empty it when there is no `answer`, and rewrite the file.
+When the user adds an item, `action` is `added`. `section` is there when the user picked or typed one:
+
+```json
+{"action":"added","at":"2026-12-17T17:00:00Z","id":"u-3f9a1c2e","section":"Bugs","source":"planner","title":"Crash when the window closes"}
+```
+
+`Content-Type` is `application/json`. When the source has a `notify_token`, the request also has `Authorization: Bearer <notify_token>`. `action` is `done`, `undone`, `due`, or `added`. `answer_type` is `option` or `other`. Ordinary items omit `answer` and `answer_type`. Delivery is at-least-once: the app keeps a queue under `.nuncage/` and retries with backoff if the POST fails. Treat `(source, id, at)` as the event. On a notify, update your CSV (`status`, and `done_at` when the action is `done`) and rewrite the file. For a question, also read `answer` and `answer_type`; that answer is final. For `due`, set that row's `due` to `answer`, or empty it when there is no `answer`, and rewrite the file. For `added`, add the item to your CSV with the same `id`, as described under `added.csv`, and rewrite the file.
 
 ## Icons
 
