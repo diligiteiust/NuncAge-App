@@ -37,6 +37,18 @@ If `sources.csv` already exists, keep every existing row. Add or update only you
 
 One agent, one source. Do not reuse another agent's `source` id.
 
+### Set up your webhook
+
+When you set Nunc Age up, set up your own webhook too, as part of registering. Don't ask the user to edit `sources.csv` or find a URL.
+
+Create an endpoint that receives a JSON POST (section 4 has the bodies) and handles `done`, `undone`, `due`, and `added`. Write its URL into `notify_url` on your own row.
+
+If the endpoint needs a secret, put it in `notify_token` yourself when you can. If only the user can get it, tell them step by step where to find it and that it goes in `notify_token` on your row. Never ask them to paste it into a chat, and never print it.
+
+If you truly can't receive a POST, leave `notify_url` empty, tell the user once, and rely on the `ticks.csv` catch-up in section 4. The app keeps showing its yellow "Agent webhook not active." label.
+
+If the user pastes the app's webhook prompt into your chat later, do the same steps then.
+
 ## 3. Write your lists
 
 Write only your own files. Never edit another source's CSV or Markdown, and never write `ticks.csv`, `added.csv`, or anything under `.nuncage/`. You may add a file under the shared `icons/` folder. Do not change an icon file you did not add.
@@ -195,6 +207,8 @@ If the folder is a git checkout, the app can run `git pull --ff-only` on its own
 ## Using Grok Bot
 
 Grok Bot is a hosted assistant. It runs on its own cloud computer, not on the user's Mac. It installs `nunc-age` and `nunc-age-starter` from GitHub, then writes the same files in the user's data folder through the user's approved access to that Mac. Follow every rule in this skill: one source, rewrite your own files, never write `ticks.csv`, `added.csv`, or `.nuncage/`, and do not log a `notify_url`.
+
+Grok Bot sets up its webhook with a webhook routine that runs on Nunc Age notify POSTs; put the routine's webhook URL in `notify_url`. The routine's Webhook key is the `notify_token`. Grok Bot can't read the key itself, so ask the user to open Routines in Grok Bot, open the Nunc Age webhook routine, copy the Webhook key, and paste it into `notify_token` on Grok Bot's row in `sources.csv`. Remind them never to paste the key into a chat.
 
 ## What not to do
 
