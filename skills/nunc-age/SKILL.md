@@ -26,7 +26,7 @@ If the data folder is empty and the user wants a starting dashboard, also load t
 
 ## 2. Register yourself
 
-`sources.csv` lists every agent. Columns: `source,name,notify_url,icon`. The `icon` column is optional. A file without it still works. When you add it, append it at the end. An optional `notify_token` column can follow `icon`. When it is set, the app sends it as `Authorization: Bearer <token>` on the notify POST, for endpoints that reject unauthenticated requests. Never print, log, or repeat a `notify_token`.
+`sources.csv` lists every agent. Columns: `source,name,notify_url,icon`. The `icon` column is optional. A file without it still works. When you add it, append it at the end. Nunc Age signs every notify POST with `X-NuncAge-Signature` using a shared local secret at `.nuncage/webhook-signing-secret`. For agents that need a Bearer token instead, the user can paste it in Nunc Age Settings -> Webhooks (`.nuncage/webhook-tokens.json`). An optional legacy `notify_token` column after `icon` in `sources.csv` is still accepted as a fallback. Never print, log, or repeat any secret or token.
 
 - `source` is a short stable id and must match your filenames: `todos/<source>.csv`, `summaries/<source>.csv`, `dashboard/<source>.md`, and `sections/<source>.csv`. Use lowercase letters, numbers, and hyphens (for example `planner`).
 - `name` is the display name in the app.
@@ -43,7 +43,7 @@ When you set Nunc Age up, set up your own webhook too, as part of registering. D
 
 Create an endpoint that receives a JSON POST (section 4 has the bodies) and handles `done`, `undone`, `due`, and `added`. Write its URL into `notify_url` on your own row.
 
-If the endpoint needs a secret, put it in `notify_token` yourself when you can. If only the user can get it, tell them step by step where to find it and that it goes in `notify_token` on your row. Never ask them to paste it into a chat, and never print it.
+Nunc Age signs every notify POST with `X-NuncAge-Signature: t=<unix>,v1=<hex HMAC-SHA256 of t.body>` using `<folder>/.nuncage/webhook-signing-secret`. Verify that header when your endpoint supports HMAC signing. If your endpoint requires a Bearer token instead, tell the user step by step where to find it so they can paste it into Nunc Age Settings -> Webhooks (do not ask them to edit `sources.csv`). Never ask them to paste a secret or token into a chat, and never print one.
 
 If you truly can't receive a POST, leave `notify_url` empty, tell the user once, and rely on the `ticks.csv` catch-up in section 4. The app keeps showing its yellow "Agent webhook not active." label.
 
@@ -208,7 +208,7 @@ If the folder is a git checkout, the app can run `git pull --ff-only` on its own
 
 Grok Bot is a hosted assistant. It runs on its own cloud computer, not on the user's Mac. It installs `nunc-age` and `nunc-age-starter` from GitHub, then writes the same files in the user's data folder through the user's approved access to that Mac. Follow every rule in this skill: one source, rewrite your own files, never write `ticks.csv`, `added.csv`, or `.nuncage/`, and do not log a `notify_url`.
 
-Grok Bot sets up its webhook with a webhook routine that runs on Nunc Age notify POSTs; put the routine's webhook URL in `notify_url`. The routine's Webhook key is the `notify_token`. Grok Bot can't read the key itself, so ask the user to open Routines in Grok Bot, open the Nunc Age webhook routine, copy the Webhook key, and paste it into `notify_token` on Grok Bot's row in `sources.csv`. Remind them never to paste the key into a chat.
+Grok Bot sets up its webhook with a webhook routine that runs on Nunc Age notify POSTs and puts the routine's webhook URL in `notify_url` on its own row in `sources.csv`. To authenticate requests without manual token copy-pasting, Grok Bot registers Nunc Age's shared signing secret (`<folder>/.nuncage/webhook-signing-secret`) on its routine using `set_sender_secret` with `signatureHeader: "X-NuncAge-Signature"`: copy the secret file from the Mac to a temporary path on the box without printing its contents, call `set_sender_secret` with that path, and delete the temporary copy right away. Never print or log the secret.
 
 ## What not to do
 
