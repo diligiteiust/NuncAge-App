@@ -118,6 +118,8 @@ at,source,id,title,section
 
 The app makes the `id`, which starts with `u-`. `section` may be empty (General) or a section the list does not have yet.
 
+When the user adds an item, the Add Item panel offers an optional multiline "Details" field. If the user types details, the app writes them to `details/<source>/<id>.md` using the same `source` and `id` as the new row in `added.csv`, so the item shows a Details control right away even while it is still waiting. When details are left empty, no file is written.
+
 At the start of every run, and always right before rewriting its todos CSV, an agent reads `added.csv` along with `ticks.csv`. For each row whose `source` is its own and whose `id` is not in its CSV yet, it adds a row with the same `id`, `title`, and `section` and `status` `open`, then applies any ticks for that id. The `id` must stay exactly as it is, because ticks the user already made on the item use it. Once the agent's CSV has the id, the app drops the row from `added.csv` and shows only the agent's row, so the item is never shown twice. From then on the agent's CSV owns the item like any other.
 
 `personal` is the user's own list. It has no agent. Its items stay in `added.csv`, the user can tick, date, and remove them, and no notify is sent. Do not name a source `personal`.
@@ -263,7 +265,7 @@ The morning briefing belongs in `summaries/<source>.csv`, with a longer table in
 
 Optional Markdown for a single to-do item. `<source>` is the base name of that item's todos CSV (`todos/grok-bot.csv` is source `grok-bot`). `<id>` is the item's `id`. The file name is the contract. There is no `details` column in the CSV.
 
-The app shows a Details control on that item in the dashboard and the menu when the file exists. Opening it renders the Markdown. Copy copies the raw text. Open in editor opens the file in the default app for `.md`. The app does not write these files.
+The app shows a Details control on that item in the dashboard and the menu when the file exists. Opening it renders the Markdown. Copy copies the raw text. Open in editor opens the file in the default app for `.md`. Agents write these files, except that the app writes `details/<source>/<id>.md` when the user adds an item with details.
 
 `<source>` and `<id>` must be a single path component: no slashes, no `..`, and no leading dot. The app ignores a path that would leave `details/<source>/`.
 
