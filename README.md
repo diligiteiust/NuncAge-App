@@ -73,6 +73,16 @@ npx skills add https://github.com/diligiteiust/NuncAge-App/tree/main/optional-sk
 
 Or copy the `optional-skills/local-llm-offload` folder into your agent's skills folder.
 
+- **mixamo-characters** — a finished 3D character from a text description, made on this Mac: a picture, a 3D model, a Mixamo skeleton, a face with expressions and lip movement, and Mixamo animations in Three.js. It can also fit clothes, make weapons and props, and repair a character with broken fingers, a torn neck, or empty eyes.
+
+To install it:
+
+```sh
+npx skills add https://github.com/diligiteiust/NuncAge-App/tree/main/optional-skills/mixamo-characters -g
+```
+
+Or copy the `optional-skills/mixamo-characters` folder into your agent's skills folder.
+
 ## File format
 
 The contract the app reads is [skills/nunc-age/references/FORMAT.md](skills/nunc-age/references/FORMAT.md). The default data folder is `~/NuncAge`. Lists live in `todos/`, optional section icons and colors in `sections/`, pictures in `icons/`, and a short Markdown note in `dashboard/`. From Nunc Age 1.4, a to-do, a section, or a source can have an icon: a file under `icons/` or an `sf:` SF Symbol. From Nunc Age 1.8, a dashboard note can lay a few facts side by side in a `::: cards` row: each `###` heading is a card, with an optional `{icon}`. From Nunc Age 2.5, a to-do row can have `options` and `allow_other` so the user can answer a question; the answer is final, and is sent on the notify POST and stored on `ticks.csv`. From Nunc Age 2.6, an empty data folder gets the starter sample lists on first launch, including one question item. Existing files are left alone, and the samples are written only once.
